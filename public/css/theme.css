@@ -1,0 +1,84 @@
+/* Token warna. Ubah nilai di sini untuk mengganti tema seluruh aplikasi.
+   Format RGB tanpa koma agar bisa dipakai dengan opacity Tailwind (bg-brand/15). */
+:root {
+    --canvas: 201 220 245;
+    --page: 244 247 253;
+    --surface: 255 255 255;
+    --raised: 236 242 252;
+    --line: 224 233 248;
+    --ink: 19 31 56;
+    --mute: 88 105 140;
+
+    --brand: 37 99 235;
+    --brand-ink: 29 78 216;
+    --side: 37 99 235;
+
+    --ok: 22 150 85;
+    --warn: 190 105 10;
+    --bad: 205 48 62;
+    --info: 8 125 160;
+
+    --g1: 82 142 247;
+    --g2: 30 64 175;
+
+    --head: 37 99 235;
+    --head-ink: 255 255 255;
+    --on-tone: 255 255 255;
+
+    --shadow: 0 1px 2px rgb(37 99 235 / .04), 0 12px 30px -16px rgb(37 99 235 / .25);
+}
+
+.dark {
+    --canvas: 7 12 24;
+    --page: 12 20 38;
+    --surface: 17 27 48;
+    --raised: 26 40 68;
+    --line: 36 52 86;
+    --ink: 229 236 250;
+    --mute: 148 166 200;
+
+    --brand: 59 110 240;
+    --brand-ink: 147 180 255;
+    --side: 30 64 150;
+
+    --ok: 100 210 140;
+    --warn: 245 170 80;
+    --bad: 255 125 130;
+    --info: 80 200 210;
+
+    --g1: 59 110 240;
+    --g2: 24 44 110;
+
+    --head: 37 99 235;
+    --on-tone: 10 20 40;
+    --shadow: none;
+}
+
+/* Kontrol formulir (input, select, textarea) */
+.input {
+    width: 100%;
+    border: 1px solid rgb(var(--line));
+    border-radius: .375rem;
+    background: rgb(var(--surface));
+    padding: .625rem .875rem;
+    font-size: .875rem;
+    color: rgb(var(--ink));
+    transition: border-color .15s, box-shadow .15s;
+}
+.input::placeholder { color: rgb(var(--mute) / .7); }
+.input:focus {
+    outline: none;
+    border-color: rgb(var(--brand));
+    box-shadow: 0 0 0 2px rgb(var(--brand) / .3);
+}
+
+/* Tabel baris-kartu */
+.tabel { width: 100%; border-collapse: separate; border-spacing: 0 .5rem; white-space: nowrap; text-align: left; font-size: .875rem; }
+.tabel th { background: rgb(var(--raised)); padding: .625rem 1.25rem; font-size: .75rem; font-weight: 600; color: rgb(var(--mute)); }
+.tabel td { background: rgb(var(--surface)); border-block: 1px solid rgb(var(--line)); padding: .875rem 1.25rem; vertical-align: middle; }
+.tabel tr > :first-child { border-radius: .5rem 0 0 .5rem; }
+.tabel tr > :last-child { border-radius: 0 .5rem .5rem 0; }
+.tabel td:first-child { border-left: 1px solid rgb(var(--line)); }
+.tabel td:last-child { border-right: 1px solid rgb(var(--line)); }
+.tabel tbody tr:hover td { border-color: rgb(var(--brand) / .45); }
+.tabel tr.detail td { background: rgb(var(--raised) / .5); }
