@@ -70,9 +70,10 @@ main thead th{text-transform:none;letter-spacing:0;font-size:13px;font-weight:60
 <div class="mb-8 flex items-center gap-3 px-1"><svg class="h-9 w-9 shrink-0 text-blue-600" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/></svg><span class="lbl text-2xl font-extrabold tracking-tight">Nadi<span class="text-blue-600">Karier</span></span></div>
 <nav class="flex-1 space-y-6 overflow-y-auto">
 {{-- NAV --}}
-@foreach([['Menu utama',[['dashboard','Dashboard','grid'],['perawat.index','Data Perawat','users'],['strsip','STR & SIP','bell'],['proyeksi','Proyeksi Karier','trend'],['laporan','Laporan','file'],['pengajuan','Pengajuan Karier','clip']]],['Pengaturan',[['kriteria','Kriteria Jenjang','sliders']]]] as [$g,$items])
-<div><p class="lbl mb-2 px-3 text-xs font-bold uppercase tracking-widest text-slate-400">{{ $g }}</p>
-@foreach($items as [$r,$t,$i])<a class="menu" href="{{ route($r) }}" title="{{ $t }}"><x-icon :n="$i" class="h-5 w-5 shrink-0"/><span class="lbl">{{ $t }}</span></a>@endforeach</div>
+@foreach([['Menu utama',[['dashboard','Dashboard','grid','dashboard'],['perawat.index','Data Perawat','users','perawat'],['strsip','STR & SIP','bell','strsip'],['proyeksi','Proyeksi Karier','trend','proyeksi'],['laporan','Laporan','file','laporan'],['pengajuan','Pengajuan Karier','clip','pengajuan']]],['Master Data',[['master|unit','Unit Kerja','db','master'],['master|pendidikan','Pendidikan','db','master'],['kriteria','Kriteria Jenjang','sliders','kriteria'],['impor','Impor Data','file','impor']]],['Akun & Akses',[['pengguna','Pengguna','user','pengguna'],['akses','Peran & Akses','shield','pengguna']]]] as [$g,$items])
+@php($tampil = array_filter($items, fn ($x) => auth()->user()->bisa($x[3])))
+@if($tampil)<div><p class="lbl mb-2 px-3 text-xs font-bold uppercase tracking-widest text-slate-400">{{ $g }}</p>
+@foreach($tampil as [$r,$t,$i,$m])<a class="menu" href="{{ str_contains($r, '|') ? route('master', explode('|', $r)[1]) : route($r) }}" title="{{ $t }}"><x-icon :n="$i" class="h-5 w-5 shrink-0"/><span class="lbl">{{ $t }}</span></a>@endforeach</div>@endif
 @endforeach
 {{-- /NAV --}}
 </nav>
@@ -87,7 +88,8 @@ main thead th{text-transform:none;letter-spacing:0;font-size:13px;font-weight:60
 <nav aria-label="Breadcrumb" class="hidden min-w-0 items-center gap-2 text-slate-500 sm:flex">Manajemen Keperawatan <span>›</span><b id="judulHal" class="truncate text-slate-900"></b></nav>
 <button id="cariBtn" class="ml-auto flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-slate-500" aria-label="Cari"><x-icon n="search" class="h-4 w-4"/><span class="hidden sm:inline">Cari</span><kbd class="hidden md:inline">Ctrl K</kbd></button>
 <span class="hidden items-center gap-2 text-slate-600 md:flex"><x-icon n="clock" class="h-4 w-4"/>{{ now()->locale('id')->translatedFormat('d F Y') }}</span><span class="hidden h-8 w-px bg-slate-200 md:block"></span>
-<span class="flex items-center gap-3"><span class="grid h-11 w-11 place-items-center rounded-full bg-blue-100 font-bold text-blue-700">AK</span><span class="hidden leading-tight sm:block"><b class="block">Admin Keperawatan</b><span class="text-sm text-slate-500">Administrator</span></span></span>
+<details class="relative"><summary class="flex cursor-pointer list-none items-center gap-3"><span class="grid h-11 w-11 place-items-center rounded-full bg-blue-100 font-bold text-blue-700">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 2)) }}</span><span class="hidden text-left leading-tight sm:block"><b class="block">{{ auth()->user()->name }}</b><span class="text-sm text-slate-500">{{ \App\Models\Akses::ROLE[auth()->user()->role] ?? auth()->user()->role }}</span></span></summary>
+<form method="post" action="{{ route('keluar') }}" class="absolute right-0 mt-2 w-44 rounded-xl border border-slate-200 bg-white p-2 shadow-xl">@csrf<button class="w-full rounded-lg px-3 py-2 text-left font-semibold text-red-600 hover:bg-red-50">Keluar</button></form></details>
 </header>
 <script>document.querySelectorAll('a.menu').forEach(a=>{const p=new URL(a.href,location.href).pathname;if(p===location.pathname||(p!=='/'&&location.pathname.startsWith(p+'/')))a.setAttribute('aria-current','page')})</script>
 <div id="pal" class="fixed inset-0 z-50 hidden items-start justify-center bg-slate-900/40 p-4 pt-16 backdrop-blur-md sm:pt-24" role="dialog" aria-label="Pencarian"><div id="palkotak" class="w-full max-w-2xl overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-slate-200">

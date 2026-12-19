@@ -1,7 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 
-use App\Models\{Pengajuan, Perawat};
+use App\Models\{Pendidikan, Pengajuan, Perawat, Unit};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 
@@ -42,35 +42,19 @@ class KarierController extends Controller
         return view('strsip', ['list' => Perawat::orderByRaw('str_berlaku is not null, str_berlaku')->paginate(10)]);
     }
 
-    /* Tambah/ubah: daftar perawat tetap tampil di belakang, formulir muncul sebagai modal. */
-    public function form(Request $r, ?Perawat $perawat = null)
+    public function form(?Perawat $perawat = null)
     {
-        return view('perawat', $this->daftar($r) + ['model' => $perawat ?? new Perawat]);
+        return view('form', ['p' => $perawat ?? new Perawat, 'units' => Unit::orderBy('nama')->pluck('nama'), 'pend' => Pendidikan::orderBy('nama')->pluck('nama')]);
     }
 
     public function simpan(Request $r, ?Perawat $perawat = null)
     {
         $data = $r->validate([
-            'nama' => 'required|max:100',
-            'nip' => 'required|max:30|unique:perawat,nip,'.($perawat?->id ?? 'NULL'),
-            'jenis_kelamin' => 'nullable|in:'.implode(',', Perawat::JENIS_KELAMIN),
-            'tempat_lahir' => 'nullable|max:60', 'tanggal_lahir' => 'nullable|date|before:today',
-            'telepon' => 'nullable|max:20', 'email' => 'nullable|email|max:100',
-            'nomor_pegawai' => 'nullable|max:30', 'status_kepegawaian' => 'nullable|max:50',
-            'unit' => 'required|max:50', 'jabatan' => 'nullable|max:60',
-            'tanggal_mulai' => 'required|date', 'pendidikan' => 'required|max:50',
-            'no_str' => 'nullable|max:50', 'str_berlaku' => 'nullable|date',
-            'no_sip' => 'nullable|max:50', 'sip_berlaku' => 'nullable|date',
-            'jenjang' => 'required|in:'.implode(',', Perawat::JENJANG),
-            'kompetensi' => 'required|in:Kompeten,Perlu asesmen,Kedaluwarsa',
-            'skor' => 'nullable|integer|between:0,100', 'jam_pelatihan' => 'nullable|integer|between:0,1000',
-            'tmt_jenjang' => 'nullable|date']);
+            'nip' => 'required|unique:perawat,nip,'.($perawat?->id ?? 'NULL'), 'nama' => 'required|max:100', 'unit' => 'required|exists:unit,nama',
+            'jenjang' => 'required|in:'.implode(',', Perawat::JENJANG), 'kompetensi' => 'required|in:Kompeten,Perlu asesmen,Kedaluwarsa',
+            'pendidikan' => 'required|exists:pendidikan,nama', 'skor' => 'required|integer|between:0,100', 'jam_pelatihan' => 'required|integer|between:0,1000', 'tmt_jenjang' => 'required|date',
+            'str_berlaku' => 'nullable|date', 'sip_berlaku' => 'nullable|date']);
         $data['berkas_lengkap'] = $r->boolean('berkas_lengkap');
-        $data['str_seumur_hidup'] = $r->boolean('str_seumur_hidup');
-        if ($data['str_seumur_hidup']) $data['str_berlaku'] = null;
-        $data['skor'] ??= 0;
-        $data['jam_pelatihan'] ??= 0;
-        $data['tmt_jenjang'] ??= $data['tanggal_mulai'];
         $perawat ??= new Perawat;
         $perawat->fill($data)->save();
         return redirect()->route('perawat.show', $perawat)->with('ok', 'Data perawat disimpan.');
@@ -100,20 +84,13 @@ class KarierController extends Controller
             ->map(fn ($p) => ['t' => $p->nama, 's' => "$p->nip, $p->unit, $p->jenjang", 'u' => route('perawat.show', $p)])->all());
     }
 
-    /* Data daftar perawat, dipakai bersama oleh halaman daftar dan modal tambah/ubah. */
-    private function daftar(Request $r): array
+    public function index(Request $r)
     {
-        $list = Perawat::when($r->q, fn ($q, $v) => $q->where(fn ($w) => $w->where('nama', 'like', "%$v%")->orWhere('nip', 'like', "%$v%")
-                ->orWhere('nomor_pegawai', 'like', "%$v%")->orWhere('no_str', 'like', "%$v%")->orWhere('no_sip', 'like', "%$v%")))
+        $list = Perawat::when($r->q, fn ($q, $v) => $q->where(fn ($w) => $w->where('nama', 'like', "%$v%")->orWhere('nip', 'like', "%$v%")))
             ->when($r->unit, fn ($q, $v) => $q->where('unit', $v))
             ->when($r->jenjang, fn ($q, $v) => $q->where('jenjang', $v))
             ->orderBy('nama')->paginate(8)->withQueryString();
-        return ['tab' => $r->input('tab') === 'karier' ? 'karier' : 'biodata', 'list' => $list, 'units' => Perawat::distinct()->pluck('unit')];
-    }
-
-    public function index(Request $r)
-    {
-        return view('perawat', $this->daftar($r));
+        return view('perawat', ['tab' => $r->input('tab') === 'karier' ? 'karier' : 'biodata', 'list' => $list, 'units' => Perawat::distinct()->pluck('unit')]);
     }
 
     public function show(Perawat $perawat)
