@@ -15,9 +15,9 @@ Route::middleware('auth')->group(function () {
     Route::middleware(Izin::class.':perawat')->group(function () {
         Route::get('/cari', [K::class, 'cari'])->name('cari');
         Route::get('/perawat', [K::class, 'index'])->name('perawat.index');
-        Route::get('/perawat/tambah', [K::class, 'form'])->name('perawat.create');
+        Route::get('/perawat/tambah', [K::class, 'index'])->defaults('mode', 'tambah')->name('perawat.create');
         Route::post('/perawat', [K::class, 'simpan'])->name('perawat.store');
-        Route::get('/perawat/{perawat}/ubah', [K::class, 'form'])->name('perawat.edit');
+        Route::get('/perawat/{perawat}/ubah', [K::class, 'index'])->defaults('mode', 'ubah')->name('perawat.edit');
         Route::put('/perawat/{perawat}', [K::class, 'simpan'])->name('perawat.update');
         Route::get('/perawat/{perawat}', [K::class, 'show'])->name('perawat.show');
     });

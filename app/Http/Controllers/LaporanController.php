@@ -11,9 +11,9 @@ class LaporanController extends Controller
 {
     private function dokumen(int $batas)
     {
-        return Perawat::all()->flatMap(fn ($p) => collect(['STR' => $p->str_berlaku, 'SIP' => $p->sip_berlaku])->map(fn ($d, $jenis) => (object) [
-            'p' => $p, 'jenis' => $jenis, 'tgl' => $d,
-            'status' => ! $d ? 'kosong' : ($d->lt(today()) ? 'lewat' : ($d->lte(today()->addDays($batas)) ? 'habis' : 'berlaku')),
+        return Perawat::all()->flatMap(fn ($p) => collect(['STR' => $p->str_seumur_hidup ? 'hidup' : $p->str_berlaku, 'SIP' => $p->sip_berlaku])->map(fn ($d, $jenis) => (object) [
+            'p' => $p, 'jenis' => $jenis, 'hidup' => $d === 'hidup', 'tgl' => $d === 'hidup' ? null : $d,
+            'status' => $d === 'hidup' ? 'berlaku' : (! $d ? 'kosong' : ($d->lt(today()) ? 'lewat' : ($d->lte(today()->addDays($batas)) ? 'habis' : 'berlaku'))),
         ])->values())->sortBy('tgl')->values();
     }
 

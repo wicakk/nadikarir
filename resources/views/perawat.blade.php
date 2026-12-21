@@ -12,8 +12,47 @@
 @if($tab==='karier')@php($siap=$p->kriteria() && $p->jatuhTempo()->lte(today()) && $p->syaratOk())@php($tunggu=$p->kriteria() && $p->jatuhTempo()->gt(today()))
 <td class="p-4"><span class="chip">{{ $p->jenjang }}</span></td><td class="p-4">{{ $p->skor }}</td><td class="p-4">{{ $p->jam_pelatihan }} jam</td><td class="p-4">{{ $p->kriteria() ? $p->jatuhTempo()->locale('id')->translatedFormat('d M Y') : '-' }}</td><td class="p-4"><span class="chip {{ $siap ? 'ok' : ($tunggu ? '' : 'warn') }}">{{ $siap ? 'Siap diusulkan' : ($tunggu ? 'Menunggu masa kerja' : ($p->kriteria() ? 'Perlu dilengkapi' : 'Jenjang tertinggi')) }}</span></td>
 @else<td class="p-4">{{ $p->pendidikan }}</td><td class="p-4"><span class="chip">{{ $p->jenjang }}</span></td>
-<td class="p-4">@if($p->str_berlaku && $p->sip_berlaku)<span class="font-medium text-green-700">✓ Lengkap</span>@else<span class="font-medium text-amber-700">ⓘ {{ !$p->str_berlaku && !$p->sip_berlaku ? 'STR & SIP' : (!$p->sip_berlaku ? 'SIP' : 'STR') }} kosong</span>@endif</td>
+<td class="p-4">@if(($p->str_berlaku || $p->str_seumur_hidup) && $p->sip_berlaku)<span class="font-medium text-green-700">✓ Lengkap</span>@else<span class="font-medium text-amber-700">ⓘ {{ !($p->str_berlaku || $p->str_seumur_hidup) && !$p->sip_berlaku ? 'STR & SIP' : (!$p->sip_berlaku ? 'SIP' : 'STR') }} kosong</span>@endif</td>
 <td class="p-4"><a class="font-bold text-blue-600" href="{{ route('perawat.edit',$p) }}">Ubah</a></td>@endif</tr>
 @empty<tr><td colspan="7" class="p-8 text-center text-slate-500">Tidak ada data. Ubah kata kunci atau filter.</td></tr>@endforelse</tbody></table></div></section>
 {{ $list->links() }}
+
+@if($buka)
+<div class="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 backdrop-blur-sm sm:items-center" role="dialog" aria-modal="true" aria-labelledby="judulModal">
+<div class="w-full max-w-2xl rounded-2xl bg-white shadow-2xl">
+<div class="flex items-center justify-between px-6 py-4"><h2 id="judulModal" class="text-lg font-extrabold">{{ $p->exists ? 'Ubah Perawat' : 'Tambah Perawat' }}</h2><a href="{{ route('perawat.index') }}" class="text-2xl leading-none text-slate-500" aria-label="Tutup">×</a></div>
+<form method="post" action="{{ $p->exists ? route('perawat.update', $p) : route('perawat.store') }}">@csrf @if($p->exists) @method('PUT') @endif
+<div class="border-b border-slate-100 px-6"><button type="button" class="tab" data-tab="biodata">Biodata</button><button type="button" class="tab" data-tab="karier">Data karier</button><button type="button" class="tab" data-tab="riwayat">Riwayat</button></div>
+<div class="max-h-[62vh] overflow-y-auto px-6 py-5">
+<div data-panel="biodata"><p class="mb-5 rounded-xl bg-blue-50 p-3 text-sm text-slate-700">Isi data dengan benar. Kolom bertanda * wajib diisi.</p>
+<h3 class="mb-3 font-bold">Identitas perawat</h3><div class="grid gap-4 sm:grid-cols-2">
+<x-field f="nama" label="Nama lengkap" :p="$p" req/><x-field f="nip" label="ID perawat" :p="$p" req/>
+<x-field f="jenis_kelamin" label="Jenis kelamin" :p="$p" :opts="['Laki-laki','Perempuan']"/><x-field f="tempat_lahir" label="Tempat lahir" :p="$p"/>
+<x-field f="tanggal_lahir" label="Tanggal lahir" type="date" :p="$p"/><x-field f="telepon" label="No. telepon" type="tel" :p="$p"/><x-field f="email" label="Email" type="email" :p="$p" span/></div>
+<h3 class="mb-3 mt-6 font-bold">Kepegawaian</h3><div class="grid gap-4 sm:grid-cols-2">
+<x-field f="nomor_pegawai" label="NIP / Nomor pegawai" :p="$p"/><x-field f="status_kepegawaian" label="Status kepegawaian" :p="$p" :opts="\App\Models\Perawat::STATUS"/>
+<x-field f="unit" label="Unit kerja" :p="$p" :opts="$unitMaster" req/><x-field f="jabatan" label="Jabatan" :p="$p" :opts="\App\Models\Perawat::JABATAN"/>
+<x-field f="tanggal_mulai" label="Tanggal mulai bekerja" type="date" :p="$p" req/><x-field f="pendidikan" label="Pendidikan terakhir" :p="$p" :opts="$pendMaster" req/></div>
+<h3 class="mb-3 mt-6 font-bold">Masa berlaku dokumen</h3><div class="grid gap-4 sm:grid-cols-2">
+<x-field f="nomor_str" label="Nomor STR" :p="$p"/><x-field f="str_berlaku" label="STR berlaku sampai" type="date" :p="$p"/>
+<label class="flex items-center gap-2 text-sm font-bold sm:col-start-2"><input type="checkbox" name="str_seumur_hidup" value="1" @checked(old('str_seumur_hidup', $p->str_seumur_hidup))> STR seumur hidup</label>
+<x-field f="nomor_sip" label="Nomor SIP" :p="$p"/><x-field f="sip_berlaku" label="SIP berlaku sampai" type="date" :p="$p"/></div>
+<p class="mt-3 text-sm text-slate-500">Kosongkan tanggal jika belum diketahui. Pilih STR seumur hidup jika sesuai.</p><a href="#" data-ke="karier" class="mt-3 inline-block font-bold text-blue-600">Lanjut ke data karier</a></div>
+<div data-panel="karier" hidden><div class="grid gap-4 sm:grid-cols-2">
+<x-field f="jenjang" label="Jenjang saat ini" :p="$p" :opts="\App\Models\Perawat::JENJANG" req/><x-field f="kompetensi" label="Status kompetensi" :p="$p" :opts="['Kompeten','Perlu asesmen','Kedaluwarsa']" req/>
+<x-field f="skor" label="Skor asesmen (0–100)" type="number" :p="$p" req/><x-field f="jam_pelatihan" label="Jam pelatihan" type="number" :p="$p" req/>
+<x-field f="tmt_jenjang" label="TMT jenjang" type="date" :p="$p" req/>
+<label class="flex items-center gap-2 text-sm font-bold sm:self-end sm:pb-2"><input type="checkbox" name="berkas_lengkap" value="1" @checked(old('berkas_lengkap', $p->berkas_lengkap))> Berkas lengkap</label></div></div>
+<div data-panel="riwayat" hidden>@if($p->exists && $p->pengajuan->count())<ul class="divide-y">@foreach($p->pengajuan as $a)<li class="flex justify-between gap-3 py-3 text-sm"><span>Pengajuan kenaikan jenjang</span><span><span class="chip {{ $a->tahap >= 5 ? 'ok' : '' }}">{{ \App\Models\Pengajuan::TAHAP[$a->tahap] ?? 'Selesai' }}</span> <span class="text-slate-500">{{ $a->created_at->format('d/m/Y') }}</span></span></li>@endforeach</ul>
+@else<p class="py-8 text-center text-slate-500">{{ $p->exists ? 'Belum ada riwayat pengajuan.' : 'Riwayat karier akan muncul setelah perawat disimpan.' }}</p>@endif</div></div>
+<div class="flex justify-end gap-3 border-t border-slate-100 px-6 py-4"><a href="{{ route('perawat.index') }}" class="btn2">Batal</a><button class="btn">Simpan Perawat</button></div></form></div></div>
+<script>
+(()=>{const tabs=[...document.querySelectorAll('[data-tab]')],panels=[...document.querySelectorAll('[data-panel]')];
+const buka=n=>{tabs.forEach(t=>{const on=t.dataset.tab===n;t.toggleAttribute('aria-current',on)});panels.forEach(p=>p.hidden=p.dataset.panel!==n)};
+tabs.forEach(t=>t.onclick=()=>buka(t.dataset.tab));document.querySelectorAll('[data-ke]').forEach(a=>a.onclick=e=>{e.preventDefault();buka(a.dataset.ke)});
+const e=document.querySelector('[data-panel] .err');buka(e?e.closest('[data-panel]').dataset.panel:'biodata');
+addEventListener('keydown',x=>{if(x.key==='Escape'&&!document.getElementById('pal').classList.contains('flex'))location.href=@json(route('perawat.index'))});
+const s=document.querySelector('[name=str_seumur_hidup]'),t=document.querySelector('[name=str_berlaku]'),u=()=>{t.disabled=s.checked};s.onchange=u;u();})();
+</script>
+@endif
 @endsection
