@@ -1,7 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 
-use App\Models\{Akses, User};
+use App\Models\{Akses, Perawat, User};
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -14,13 +14,15 @@ class AkunController extends Controller
         return view('pengguna', compact('list'));
     }
 
-    public function form(?User $user = null) { return view('pengguna-form', ['u' => $user ?? new User]); }
+    public function form(?User $user = null) { return view('pengguna-form', ['u' => $user ?? new User, 'daftarPerawat' => Perawat::orderBy('nama')->get(['id', 'nama', 'nip'])]); }
 
     public function simpan(Request $r, ?User $user = null)
     {
         $d = $r->validate([
             'name' => 'required|max:100', 'email' => ['required', 'email', Rule::unique('users', 'email')->ignore($user?->id)],
-            'password' => [$user ? 'nullable' : 'required', 'min:10'], 'role' => ['required', Rule::in(array_keys(Akses::ROLE))]]);
+            'password' => [$user ? 'nullable' : 'required', 'min:10'], 'role' => ['required', Rule::in(array_keys(Akses::ROLE))],
+            'perawat_id' => ['nullable', 'exists:perawat,id', Rule::unique('users', 'perawat_id')->ignore($user?->id)]]);
+        $d['perawat_id'] = in_array($d['role'], ['staf', 'perawat']) ? ($d['perawat_id'] ?? null) : null;
         $d['aktif'] = $r->boolean('aktif');
         if (! $d['password']) unset($d['password']);
         $user ??= new User;
@@ -42,7 +44,7 @@ class AkunController extends Controller
     public function simpanAkses(Request $r)
     {
         $r->validate(['akses' => 'array', 'akses.*' => 'array', 'akses.*.*' => Rule::in(array_keys(Akses::MODUL))]);
-        foreach (['komite', 'staf'] as $role) {
+        foreach (['komite'] as $role) {
             Akses::where('role', $role)->delete();
             foreach ($r->input("akses.$role", []) as $m) Akses::create(['role' => $role, 'modul' => $m]);
         }

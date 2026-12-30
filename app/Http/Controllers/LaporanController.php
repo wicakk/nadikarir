@@ -20,7 +20,9 @@ class LaporanController extends Controller
     public function strsip(Request $r)
     {
         $batas = in_array($r->integer('batas'), [30, 60, 90, 180]) ? $r->integer('batas') : 90;
-        $semua = $this->dokumen($batas)->when($r->unit, fn ($c, $u) => $c->where('p.unit', $u));
+        $u = $r->user();
+        if ($u->mandiri() && ! $u->perawat_id) return redirect()->route('profil')->with('ok', 'Lengkapi data Anda dulu untuk melihat status STR dan SIP.');
+        $semua = $this->dokumen($batas)->when($u->mandiri(), fn ($c) => $c->where('p.id', $u->perawat_id))->when($r->unit, fn ($c, $u) => $c->where('p.unit', $u));
         $status = $r->input('status', 'habis');
         $list = $semua->where('status', $status)->when($r->jenis, fn ($c, $j) => $c->where('jenis', $j))
             ->when($r->q, fn ($c, $q) => $c->filter(fn ($d) => str_contains(strtolower($d->p->nama.' '.$d->p->nip), strtolower($q))));

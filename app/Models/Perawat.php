@@ -7,6 +7,13 @@ class Perawat extends Model
     protected $table = 'perawat';
     protected $guarded = [];
     public const JENJANG = ['PK I', 'PK II', 'PK III', 'PK IV', 'PK V'];
+    public static function idBaru(): string
+    {
+        $n = max(1000, (int) static::pluck('nip')->map(fn ($x) => (int) preg_replace('/\\D/', '', (string) $x))->max());
+        do { $kode = 'PRW-'.++$n; } while (static::where('nip', $kode)->exists());
+        return $kode;
+    }
+
     public const STATUS = ['PNS', 'PPPK', 'Pegawai tetap', 'Kontrak'];
     public const JABATAN = ['Perawat pelaksana', 'Ketua tim', 'Kepala ruangan', 'Supervisor'];
     public const MASA_TAHUN = 3; // contoh, sesuaikan kebijakan RS

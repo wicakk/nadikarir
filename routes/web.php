@@ -1,5 +1,5 @@
 <?php
-use App\Http\Controllers\{AkunController as U, AuthController as A, KarierController as K, LaporanController as L, MasterController as M};
+use App\Http\Controllers\{AkunController as U, AuthController as A, KarierController as K, LaporanController as L, MasterController as M, ProfilController as P};
 use App\Http\Middleware\Izin;
 use Illuminate\Support\Facades\Route;
 
@@ -12,6 +12,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/keluar', [A::class, 'keluar'])->name('keluar');
     Route::get('/', [K::class, 'dashboard'])->middleware(Izin::class.':dashboard')->name('dashboard');
 
+    Route::middleware(Izin::class.':profil')->group(function () {
+        Route::get('/profil-saya', [P::class, 'form'])->name('profil');
+        Route::put('/profil-saya', [P::class, 'simpan'])->name('profil.simpan');
+    });
+
     Route::middleware(Izin::class.':perawat')->group(function () {
         Route::get('/cari', [K::class, 'cari'])->name('cari');
         Route::get('/perawat', [K::class, 'index'])->name('perawat.index');
@@ -20,6 +25,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/perawat/{perawat}/ubah', [K::class, 'index'])->defaults('mode', 'ubah')->name('perawat.edit');
         Route::put('/perawat/{perawat}', [K::class, 'simpan'])->name('perawat.update');
         Route::get('/perawat/{perawat}', [K::class, 'show'])->name('perawat.show');
+        Route::post('/perawat/{perawat}/verifikasi', [K::class, 'verifikasi'])->name('perawat.verifikasi');
     });
     Route::middleware(Izin::class.':pengajuan')->group(function () {
         Route::get('/pengajuan', [K::class, 'pengajuan'])->name('pengajuan');

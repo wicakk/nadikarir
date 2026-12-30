@@ -7,13 +7,18 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script>tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','sans-serif']}}}}</script>
+<style>
+@verbatim
+.tekstur{position:relative;isolation:isolate}.tekstur::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");mix-blend-mode:multiply;opacity:.55}
+@endverbatim
+</style>
 </head>
 <body class="min-h-screen bg-white p-4 font-sans text-slate-900 antialiased lg:p-6">
 <div class="mx-auto grid min-h-[calc(100vh-2rem)] max-w-7xl items-center gap-8 lg:min-h-[calc(100vh-3rem)] lg:grid-cols-2">
 
   {{-- Panel ilustrasi --}}
   <aside class="hidden h-full items-center justify-center rounded-3xl bg-[#f4f4f9] p-10 lg:flex">
-    <div class="aspect-square w-full max-w-xl overflow-hidden rounded-[2rem] bg-gradient-to-br from-violet-100 via-sky-100 to-white shadow-lg shadow-violet-200/40">
+    <div class="tekstur aspect-square w-full max-w-xl overflow-hidden rounded-[2rem] bg-gradient-to-br from-violet-100 via-sky-100 to-white shadow-lg shadow-violet-200/40">
         <img src="{{ asset('images/depan.png') }}" alt="Ilustrasi login" class="h-full w-full object-cover">
     </div>
   </aside>

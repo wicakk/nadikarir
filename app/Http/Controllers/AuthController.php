@@ -21,7 +21,7 @@ class AuthController extends Controller
         }
         RateLimiter::clear($kunci);
         $r->session()->regenerate();
-        return redirect()->intended(route('dashboard'));
+        return $r->user()->mandiri() ? redirect()->route('profil') : redirect()->intended(route('dashboard'));
     }
 
     public function keluar(Request $r)

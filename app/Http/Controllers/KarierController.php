@@ -50,7 +50,7 @@ class KarierController extends Controller
     public function simpan(Request $r, ?Perawat $perawat = null)
     {
         $data = $r->validate([
-            'nip' => 'required|unique:perawat,nip,'.($perawat?->id ?? 'NULL'), 'nama' => 'required|max:100', 'unit' => 'required|max:50',
+            'nama' => 'required|max:100', 'unit' => 'required|max:50',
             'jenjang' => 'required|in:'.implode(',', Perawat::JENJANG), 'kompetensi' => 'required|in:Kompeten,Perlu asesmen,Kedaluwarsa',
             'pendidikan' => 'required|max:50', 'skor' => 'required|integer|between:0,100', 'jam_pelatihan' => 'required|integer|between:0,1000', 'tmt_jenjang' => 'required|date',
             'str_berlaku' => 'nullable|date', 'sip_berlaku' => 'nullable|date',
@@ -58,9 +58,11 @@ class KarierController extends Controller
             'email' => 'nullable|email|max:150', 'nomor_pegawai' => 'nullable|max:50', 'status_kepegawaian' => 'nullable|in:'.implode(',', Perawat::STATUS),
             'jabatan' => 'nullable|in:'.implode(',', Perawat::JABATAN), 'tanggal_mulai' => 'required|date', 'nomor_str' => 'nullable|max:60', 'nomor_sip' => 'nullable|max:60']);
         $data['berkas_lengkap'] = $r->boolean('berkas_lengkap');
+        $data['verifikasi'] = 'terverifikasi';
         $data['str_seumur_hidup'] = $r->boolean('str_seumur_hidup');
         if ($data['str_seumur_hidup']) $data['str_berlaku'] = null;
         $perawat ??= new Perawat;
+        if (! $perawat->exists) $data['nip'] = Perawat::idBaru(); // ID perawat dibuat otomatis, tidak diisi manual
         $perawat->fill($data)->save();
         return redirect()->route('perawat.show', $perawat)->with('ok', 'Data perawat disimpan.');
     }
@@ -99,6 +101,12 @@ class KarierController extends Controller
         return view('perawat', ['p' => $perawat ?? new Perawat, 'buka' => $r->route('mode') ?: ($perawat ? 'ubah' : null),
             'unitMaster' => $daftar('unit', ['ICU', 'IGD', 'NICU', 'Rawat Inap', 'Bedah']),
             'pendMaster' => $daftar('pendidikan', ['D3 Keperawatan', 'D4 Keperawatan', 'Ners', 'S2 Keperawatan']), 'tab' => $r->input('tab') === 'karier' ? 'karier' : 'biodata', 'list' => $list, 'units' => Perawat::distinct()->pluck('unit')]);
+    }
+
+    public function verifikasi(Perawat $perawat)
+    {
+        $perawat->update(['verifikasi' => 'terverifikasi']);
+        return back()->with('ok', 'Data '.$perawat->nama.' diverifikasi.');
     }
 
     public function show(Perawat $perawat)

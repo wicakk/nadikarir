@@ -58,10 +58,14 @@ main h1{background:none;color:#14172f;-webkit-text-fill-color:#14172f}
 main thead th{text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;color:#475569;background:#fafbfe}main tbody tr:nth-child(even){background-color:transparent}
 .tab{display:inline-block;padding:16px 2px;margin-right:28px;font-weight:700;color:#475569;border-bottom:3px solid transparent}.tab[aria-current]{color:#6246e9;border-color:#6246e9}
 .seg{display:inline-flex;gap:4px;background:#f0f0f7;border-radius:14px;padding:4px}.seg a{padding:8px 16px;border-radius:10px;font-weight:600;color:#475569}.seg a.on{background:#fff;color:#6246e9;box-shadow:0 1px 3px #0001}
-.err{border-color:#dc2626!important}</style></head>
+.err{border-color:#dc2626!important}
+@verbatim
+.tekstur{position:relative;isolation:isolate}.tekstur::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");mix-blend-mode:multiply;opacity:.55}
+@endverbatim
+</style></head>
 <body class="text-navy antialiased lg:flex"><i id="bar"></i>
 <div id="muat" class="fixed inset-0 z-[100] grid place-items-center bg-white" role="status" aria-label="Memuat"><div class="text-center">
-<div class="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-blue-600 to-sky-400 text-3xl font-extrabold text-white shadow-xl shadow-blue-500/30" style="animation:melompat 1.1s ease-in-out infinite">+</div>
+<div class="tekstur mx-auto mb-5 grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-blue-600 to-sky-400 text-3xl font-extrabold text-white shadow-xl shadow-blue-500/30" style="animation:melompat 1.1s ease-in-out infinite">+</div>
 <p class="text-xl font-bold tracking-tight">Nadi<span class="text-blue-600">Karier</span></p>
 <div class="mx-auto mt-5 h-1.5 w-48 overflow-hidden rounded-full bg-blue-100"><i class="block h-full w-1/3 rounded-full bg-gradient-to-r from-blue-600 to-sky-400" style="animation:geser 1.1s ease-in-out infinite"></i></div>
 <p class="mt-3 text-sm text-slate-500">Menyiapkan data karier</p></div></div>
@@ -70,14 +74,15 @@ main thead th{text-transform:none;letter-spacing:0;font-size:13px;font-weight:60
 <div class="mb-8 flex items-center gap-3 px-1"><svg class="h-9 w-9 shrink-0 text-blue-600" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/></svg><span class="lbl text-2xl font-extrabold tracking-tight">Nadi<span class="text-blue-600">Karier</span></span></div>
 <nav class="flex-1 space-y-6 overflow-y-auto">
 {{-- NAV --}}
-@foreach([['Menu utama',[['dashboard','Dashboard','grid'],['perawat.index','Data Perawat','users'],['strsip','STR & SIP','bell'],['proyeksi','Proyeksi Karier','trend'],['laporan','Laporan','file'],['pengajuan','Pengajuan Karier','clip']]],['Pengaturan',[['kriteria','Kriteria Jenjang','sliders']]]] as [$g,$items])
-<div><p class="lbl mb-2 px-3 text-xs font-bold uppercase tracking-widest text-slate-400">{{ $g }}</p>
-@foreach($items as [$r,$t,$i])<a class="menu" href="{{ route($r) }}" title="{{ $t }}"><x-icon :n="$i" class="h-5 w-5 shrink-0"/><span class="lbl">{{ $t }}</span></a>@endforeach</div>
+@foreach([['Menu utama',[['profil','Profil Saya','user','profil'],['dashboard','Dashboard','grid','dashboard'],['perawat.index','Data Perawat','users','perawat'],['strsip','STR & SIP','bell','strsip'],['proyeksi','Proyeksi Karier','trend','proyeksi'],['laporan','Laporan','file','laporan'],['pengajuan','Pengajuan Karier','clip','pengajuan']]],['Master Data',[['master|unit','Unit Kerja','db','master'],['master|pendidikan','Pendidikan','db','master'],['kriteria','Kriteria Jenjang','sliders','kriteria'],['impor','Impor Data','file','impor']]],['Akun & Akses',[['pengguna','Pengguna','user','pengguna'],['akses','Peran & Akses','shield','pengguna']]]] as [$g,$items])
+@php($tampil = array_filter($items, fn ($x) => auth()->user()->bisa($x[3]) && ($x[3] !== 'profil' || auth()->user()->mandiri())))
+@if($tampil)<div><p class="lbl mb-2 px-3 text-xs font-bold uppercase tracking-widest text-slate-400">{{ $g }}</p>
+@foreach($tampil as [$r,$t,$i,$m])<a class="menu" href="{{ str_contains($r, '|') ? route('master', explode('|', $r)[1]) : route($r) }}" title="{{ $t }}"><x-icon :n="$i" class="h-5 w-5 shrink-0"/><span class="lbl">{{ $t }}</span></a>@endforeach</div>@endif
 @endforeach
 {{-- /NAV --}}
 </nav>
 <div class="lbl mt-4 overflow-hidden rounded-2xl bg-blue-50 p-4"><p class="flex items-center gap-2 font-bold text-blue-600"><x-icon n="file" class="h-5 w-5"/>Data Langsung</p><p class="mt-1 text-sm text-slate-600">Terhubung ke database</p>
-<svg viewBox="0 0 200 80" class="mt-3 w-full" aria-hidden="true"><rect x="70" y="14" width="60" height="66" rx="4" fill="#6246e9"/><rect x="18" y="42" width="52" height="38" fill="#b6a9fb"/><rect x="130" y="38" width="52" height="42" fill="#b6a9fb"/><path d="M96 22h8v20h-8zM88 29h24v7H88z" fill="#fff"/><g fill="#fff" opacity=".85"><rect x="80" y="52" width="9" height="7"/><rect x="95" y="52" width="9" height="7"/><rect x="110" y="52" width="9" height="7"/></g></svg></div>
+<div class="tekstur mt-3"><svg viewBox="0 0 200 80" class="block w-full" aria-hidden="true"><rect x="70" y="14" width="60" height="66" rx="4" fill="#6246e9"/><rect x="18" y="42" width="52" height="38" fill="#b6a9fb"/><rect x="130" y="38" width="52" height="42" fill="#b6a9fb"/><path d="M96 22h8v20h-8zM88 29h24v7H88z" fill="#fff"/><g fill="#fff" opacity=".85"><rect x="80" y="52" width="9" height="7"/><rect x="95" y="52" width="9" height="7"/><rect x="110" y="52" width="9" height="7"/></g></svg></div></div>
 </aside>
 <div class="min-w-0 flex-1">
 <header class="sticky top-0 z-20 flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-4 md:px-8">
@@ -87,7 +92,8 @@ main thead th{text-transform:none;letter-spacing:0;font-size:13px;font-weight:60
 <nav aria-label="Breadcrumb" class="hidden min-w-0 items-center gap-2 text-slate-500 sm:flex">Manajemen Keperawatan <span>›</span><b id="judulHal" class="truncate text-slate-900"></b></nav>
 <button id="cariBtn" class="ml-auto flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-slate-500" aria-label="Cari"><x-icon n="search" class="h-4 w-4"/><span class="hidden sm:inline">Cari</span><kbd class="hidden md:inline">Ctrl K</kbd></button>
 <span class="hidden items-center gap-2 text-slate-600 md:flex"><x-icon n="clock" class="h-4 w-4"/>{{ now()->locale('id')->translatedFormat('d F Y') }}</span><span class="hidden h-8 w-px bg-slate-200 md:block"></span>
-<span class="flex items-center gap-3"><span class="grid h-11 w-11 place-items-center rounded-full bg-blue-100 font-bold text-blue-700">AK</span><span class="hidden leading-tight sm:block"><b class="block">Admin Keperawatan</b><span class="text-sm text-slate-500">Administrator</span></span></span>
+<details class="relative"><summary class="flex cursor-pointer list-none items-center gap-3"><span class="tekstur grid h-11 w-11 place-items-center rounded-full bg-blue-100 font-bold text-blue-700">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 2)) }}</span><span class="hidden text-left leading-tight sm:block"><b class="block">{{ auth()->user()->name }}</b><span class="text-sm text-slate-500">{{ \App\Models\Akses::ROLE[auth()->user()->role] ?? auth()->user()->role }}</span></span></summary>
+<form method="post" action="{{ route('keluar') }}" class="absolute right-0 mt-2 w-44 rounded-xl border border-slate-200 bg-white p-2 shadow-xl">@csrf<button class="w-full rounded-lg px-3 py-2 text-left font-semibold text-red-600 hover:bg-red-50">Keluar</button></form></details>
 </header>
 <script>document.querySelectorAll('a.menu').forEach(a=>{const p=new URL(a.href,location.href).pathname;if(p===location.pathname||(p!=='/'&&location.pathname.startsWith(p+'/')))a.setAttribute('aria-current','page')})</script>
 <div id="pal" class="fixed inset-0 z-50 hidden items-start justify-center bg-slate-900/40 p-4 pt-16 backdrop-blur-md sm:pt-24" role="dialog" aria-label="Pencarian"><div id="palkotak" class="w-full max-w-2xl overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-slate-200">
