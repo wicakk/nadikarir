@@ -31,7 +31,7 @@
     </div>
 
     <h1 class="text-3xl font-medium text-slate-700">Welcome to NadiKarier!</h1>
-    <p class="mb-8 mt-6 text-slate-500">Masukkan Email dan Password</p>
+    <p class="mb-8 mt-6 text-slate-500">Masukkan Email atau NIP dan Password</p>
 
     @if($errors->any())
       <p role="alert" class="mb-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{{ $errors->first() }}</p>
@@ -40,8 +40,8 @@
     <form method="post" action="{{ route('masuk') }}" class="space-y-5">
       @csrf
 
-      <label class="block text-sm font-medium text-slate-600">Email
-        <input type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username"
+      <label class="block text-sm font-medium text-slate-600">Email atau NIP
+        <input type="text" name="email" value="{{ old('email') }}" required autofocus autocomplete="username"
           class="mt-2 w-full rounded-xl border border-slate-200 p-3.5 text-base font-normal text-slate-900 outline-none transition focus:border-[#6246e9] focus:ring-2 focus:ring-violet-200">
       </label>
 

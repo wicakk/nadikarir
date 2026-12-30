@@ -19,12 +19,13 @@ class Impor
             'kriteria' => ['label' => 'Kriteria Jenjang', 'sheet' => 'Kriteria Jenjang', 'kolom' => ['dari', 'ke', 'bulan', 'nilai', 'jam', 'asesmen'], 'kunci' => 'dari', 'model' => Kriteria::class,
                 'info' => 'dari (PK I–PK IV), ke, bulan (1–240), nilai (0–100), jam (0–1000), asesmen (ya/tidak)'],
             'perawat' => ['label' => 'Perawat', 'sheet' => 'Perawat', 'kolom' => ['nip', 'nama', 'unit', 'pendidikan', 'jenjang', 'kompetensi', 'skor', 'jam_pelatihan', 'tmt_jenjang', 'str_berlaku', 'sip_berlaku', 'berkas_lengkap'], 'kunci' => 'nip', 'model' => Perawat::class,
-                'info' => 'nip (wajib, unik), nama, unit & pendidikan (harus sudah ada di master), jenjang (PK I–PK V), kompetensi (Kompeten/Perlu asesmen/Kedaluwarsa), skor (0–100), jam_pelatihan, tmt_jenjang (YYYY-MM-DD), str_berlaku & sip_berlaku (boleh kosong), berkas_lengkap (ya/tidak)'],
+                'info' => 'NAMA (wajib). Opsional: No Urut, No Urut Ruang, NO, NIP, PENDIDIKAN, INSTITUSI PENDIDIKAN, SATUAN KERJA, JABATAN INTERNAL, TMT AKTIF DI RSF, MASA KERJA RSF THN, SK PENGANGKATAN PK, TMT SK PK, Pensiun, Status, kompetensi, skor, jam_pelatihan, str_berlaku, sip_berlaku, berkas_lengkap.'],
         ];
     }
 
     public static function baris(string $slug, string $jenis): array
     {
+        if ($slug === 'perawat') return array_merge([ImporRS::KOLOM], $jenis === 'data' ? ImporRS::data() : []);
         $baris = [self::konfig()[$slug]['kolom']];
         if ($jenis !== 'data') return $baris;
         $tgl = fn ($d) => $d?->format('Y-m-d') ?? '';
@@ -42,6 +43,7 @@ class Impor
     /** Mengimpor satu sheet dalam satu transaksi: jika ada baris salah, seluruh sheet dibatalkan. */
     public static function proses(string $slug, array $rows): array
     {
+        if ($slug === 'perawat' && ImporRS::cocok($rows)) return ImporRS::proses($rows);
         $k = self::konfig()[$slug];
         $head = array_map(fn ($h) => strtolower(trim($h)), array_shift($rows) ?? []);
         $hilang = array_diff($k['kolom'], $head);

@@ -50,13 +50,17 @@ class KarierController extends Controller
     public function simpan(Request $r, ?Perawat $perawat = null)
     {
         $data = $r->validate([
-            'nama' => 'required|max:100', 'unit' => 'required|max:50',
-            'jenjang' => 'required|in:'.implode(',', Perawat::JENJANG), 'kompetensi' => 'required|in:Kompeten,Perlu asesmen,Kedaluwarsa',
-            'pendidikan' => 'required|max:50', 'skor' => 'required|integer|between:0,100', 'jam_pelatihan' => 'required|integer|between:0,1000', 'tmt_jenjang' => 'required|date',
+            'nama' => 'required|max:100', 'unit' => 'nullable|max:150',
+            'jenjang' => 'nullable|in:'.implode(',', [...Perawat::JENJANG, ...Perawat::LAIN]), 'kompetensi' => 'nullable|in:Kompeten,Perlu asesmen,Kedaluwarsa',
+            'pendidikan' => 'nullable|max:150', 'skor' => 'nullable|integer|between:0,100', 'jam_pelatihan' => 'nullable|integer|between:0,1000', 'tmt_jenjang' => 'nullable|date',
             'str_berlaku' => 'nullable|date', 'sip_berlaku' => 'nullable|date',
             'jenis_kelamin' => 'nullable|in:Laki-laki,Perempuan', 'tempat_lahir' => 'nullable|max:100', 'tanggal_lahir' => 'nullable|date', 'telepon' => 'nullable|max:30',
             'email' => 'nullable|email|max:150', 'nomor_pegawai' => 'nullable|max:50', 'status_kepegawaian' => 'nullable|in:'.implode(',', Perawat::STATUS),
-            'jabatan' => 'nullable|in:'.implode(',', Perawat::JABATAN), 'tanggal_mulai' => 'required|date', 'nomor_str' => 'nullable|max:60', 'nomor_sip' => 'nullable|max:60']);
+            'jabatan' => 'nullable|in:'.implode(',', Perawat::JABATAN), 'tanggal_mulai' => 'nullable|date', 'nomor_str' => 'nullable|max:60', 'nomor_sip' => 'nullable|max:60']);
+        foreach (['unit', 'jenjang', 'pendidikan'] as $k) $data[$k] ??= '';
+        $data['kompetensi'] ??= 'Perlu asesmen';
+        $data['skor'] ??= 0;
+        $data['jam_pelatihan'] ??= 0;
         $data['berkas_lengkap'] = $r->boolean('berkas_lengkap');
         $data['verifikasi'] = 'terverifikasi';
         $data['str_seumur_hidup'] = $r->boolean('str_seumur_hidup');

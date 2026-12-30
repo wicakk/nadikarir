@@ -1,7 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 
-use App\Support\{Impor, Xlsx};
+use App\Support\{Impor, ImporRS, Xlsx};
 use Illuminate\Http\Request;
 
 class ImporController extends Controller
@@ -28,7 +28,10 @@ class ImporController extends Controller
             return back()->withErrors(['berkas' => 'Gagal membaca file: '.$e->getMessage()]);
         }
         $hasil = [];
-        if ($r->master === 'semua') {
+        $pertama = reset($sheets) ?: [];
+        if ($r->master === 'semua' && ImporRS::cocok($pertama) && ! array_intersect(array_keys($sheets), array_column(Impor::konfig(), 'sheet'))) {
+            $hasil['perawat'] = ImporRS::proses($pertama);
+        } elseif ($r->master === 'semua') {
             foreach (Impor::URUT as $s) {
                 $nama = Impor::konfig()[$s]['sheet'];
                 $hasil[$s] = isset($sheets[$nama]) ? Impor::proses($s, $sheets[$nama]) : ['status' => 'lewat', 'jumlah' => 0, 'galat' => ["Sheet \"$nama\" tidak ada di file."]];

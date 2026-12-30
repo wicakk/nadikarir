@@ -1,6 +1,6 @@
 @extends('layout') @section('isi')
 <div><h1 class="text-3xl font-extrabold">Import Master Data</h1><p class="text-slate-500">Impor data dari Excel (.xlsx). Satu sheet untuk satu master, diproses berurutan.</p></div>
-<section class="bg-white p-6"><div class="grid gap-4 lg:grid-cols-2"><label class="text-sm font-bold">Master Data<select id="pilih" class="mt-1 w-full font-normal"><option value="semua">Semua sheet ({{ count($master) }} master)</option>@foreach($master as $k => $m)<option value="{{ $k }}">{{ $m['label'] }}</option>@endforeach</select></label>
+<section class="bg-white p-6"><div class="grid gap-4 lg:grid-cols-2"><label class="text-sm font-bold">Master Data<select id="pilihMaster" class="mt-1 w-full font-normal"><option value="semua">Semua sheet ({{ count($master) }} master)</option>@foreach($master as $k => $m)<option value="{{ $k }}">{{ $m['label'] }}</option>@endforeach</select></label>
 <div class="flex flex-wrap items-end gap-2 lg:justify-end"><a id="tpl" class="btn2 text-blue-600" href="#">Template Kosong</a><a id="dat" class="btn2" href="#">Data Saat Ini</a></div></div></section>
 <section class="rounded-2xl border border-teal-200 bg-teal-50 p-5 text-sm text-teal-900"><b>Urutan impor: Unit Kerja, Pendidikan, Kriteria Jenjang, lalu Perawat.</b> Data dengan kunci yang sama (NIP, nama, atau jenjang asal) akan diperbarui, bukan digandakan. Sheet yang gagal dibatalkan sendiri, sheet lain tetap tersimpan. Sheet yang hanya berisi judul kolom dilewati.
 <details class="mt-3"><summary class="cursor-pointer font-bold text-blue-600">Lihat daftar kolom</summary><ul class="mt-2 space-y-2">@foreach($master as $m)<li><b>{{ $m['label'] }}:</b> {{ $m['info'] }}</li>@endforeach</ul></details></section>
@@ -12,7 +12,7 @@
 @if($h['galat'])<ul class="mt-2 list-disc pl-6 text-sm text-slate-600">@foreach($h['galat'] as $g)<li>{{ $g }}</li>@endforeach</ul>@endif</li>@endforeach</ul></section>@endif
 <script>
 const dasar=@json(route('impor.unduh'));
-const atur=()=>{master.value=pilih.value;tpl.href=dasar+'?master='+pilih.value+'&jenis=template';dat.href=dasar+'?master='+pilih.value+'&jenis=data'};
-pilih.onchange=atur;atur();
+const atur=()=>{master.value=pilihMaster.value;tpl.href=dasar+'?master='+pilihMaster.value+'&jenis=template';dat.href=dasar+'?master='+pilihMaster.value+'&jenis=data'};
+pilihMaster.onchange=atur;atur();
 </script>
 @endsection
