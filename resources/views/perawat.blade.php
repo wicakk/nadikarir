@@ -8,7 +8,7 @@
 <select name="jenjang"><option value="">Semua Jenjang</option>@foreach([...\App\Models\Perawat::JENJANG, ...\App\Models\Perawat::LAIN] as $j)<option @selected(request('jenjang')===$j)>{{ $j }}</option>@endforeach</select></form>
 <div class="overflow-x-auto"><table class="w-full whitespace-nowrap text-left text-sm"><thead><tr>@foreach($tab==='karier' ? ['Nama Perawat','Unit','Jenjang','Skor','Jam pelatihan','Masa kerja terpenuhi','Status'] : ['Nama Perawat','Unit','Pendidikan','Jenjang','Nomor STR & SIP','Aksi'] as $h)<th class="p-4">{{ $h }}</th>@endforeach</tr></thead><tbody>
 @forelse($list as $p)@php($av=['bg-violet-100 text-violet-700','bg-teal-100 text-teal-700','bg-blue-100 text-blue-700','bg-amber-100 text-amber-700','bg-pink-100 text-pink-700'][$p->id % 5])
-<tr><td class="p-4"><a href="{{ route('perawat.show',$p) }}" class="flex items-center gap-3"><span class="grid h-10 w-10 place-items-center rounded-full text-sm font-bold {{ $av }}">{{ collect(explode(' ',$p->nama))->take(2)->map(fn($x)=>mb_substr($x,0,1))->join('') }}</span><span><b class="block">{{ $p->nama }}@if($p->verifikasi === 'menunggu') <span class="chip warn">Perlu verifikasi</span>@endif</b><span class="text-slate-500">{{ $p->nip }}</span></span></a></td><td class="p-4">{{ $p->unit }}</td>
+<tr><td class="p-4"><a href="{{ route('perawat.show',$p) }}" class="flex items-center gap-3"><span class="grid h-10 w-10 place-items-center rounded-full text-sm font-bold {{ $av }}">{{ collect(explode(' ',$p->nama))->take(2)->map(fn($x)=>mb_substr($x,0,1))->join('') }}</span><span><b class="block">{{ $p->nama }}@if($p->verifikasi === 'menunggu') <span class="chip warn">Perlu verifikasi</span>@endif</b><span class="text-slate-500">{{ $p->nomor_pegawai ?: $p->nip }}</span></span></a></td><td class="p-4">{{ $p->unit }}</td>
 @if($tab==='karier')@php($siap=$p->kriteria() && $p->jatuhTempo()->lte(today()) && $p->syaratOk())@php($tunggu=$p->kriteria() && $p->jatuhTempo()->gt(today()))
 <td class="p-4"><span class="chip">{{ $p->jenjang }}</span></td><td class="p-4">{{ $p->skor }}</td><td class="p-4">{{ $p->jam_pelatihan }} jam</td><td class="p-4">{{ $p->kriteria() ? $p->jatuhTempo()->locale('id')->translatedFormat('d M Y') : '-' }}</td><td class="p-4"><span class="chip {{ $siap ? 'ok' : ($tunggu ? '' : 'warn') }}">{{ $siap ? 'Siap diusulkan' : ($tunggu ? 'Menunggu masa kerja' : ($p->kriteria() ? 'Perlu dilengkapi' : ($p->jenjang === 'PK V' ? 'Jenjang tertinggi' : (in_array($p->jenjang, \App\Models\Perawat::LAIN) ? 'Di luar jenjang PK' : 'TMT belum diisi')))) }}</span></td>
 @else<td class="p-4">{{ $p->pendidikan }}</td><td class="p-4"><span class="chip">{{ $p->jenjang }}</span></td>
@@ -18,9 +18,13 @@
 {{ $list->links() }}
 
 @if($buka)
+@php
+    // Data lama menyimpan NIP asli di kolom `nip`; tampilkan di kolom "NIP / Nomor pegawai" bila masih kosong (hanya tampilan, tersimpan saat form disimpan).
+    if ($p->exists && ! $p->nomor_pegawai && preg_match('/^\d{8,}$/', (string) $p->nip)) $p->nomor_pegawai = $p->nip;
+@endphp
 <div class="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 backdrop-blur-sm sm:items-center" role="dialog" aria-modal="true" aria-labelledby="judulModal">
 <div class="w-full max-w-2xl rounded-2xl bg-white shadow-2xl">
-<div class="flex items-center justify-between px-6 py-4"><h2 id="judulModal" class="text-lg font-extrabold">{{ $p->exists ? 'Ubah Perawat' : 'Tambah Perawat' }}@if($p->exists)<span class="text-sm font-normal text-slate-500"> · {{ $p->nip }}</span>@endif</h2><a href="{{ route('perawat.index') }}" class="text-2xl leading-none text-slate-500" aria-label="Tutup">×</a></div>
+<div class="flex items-center justify-between px-6 py-4"><h2 id="judulModal" class="text-lg font-extrabold">{{ $p->exists ? 'Ubah Perawat' : 'Tambah Perawat' }}@if($p->exists)<span class="text-sm font-normal text-slate-500"> · {{ $p->nomor_pegawai ?: $p->nip }}</span>@endif</h2><a href="{{ route('perawat.index') }}" class="text-2xl leading-none text-slate-500" aria-label="Tutup">×</a></div>
 <form method="post" action="{{ $p->exists ? route('perawat.update', $p) : route('perawat.store') }}">@csrf @if($p->exists) @method('PUT') @endif
 <div class="border-b border-slate-100 px-6"><button type="button" class="tab" data-tab="biodata">Biodata</button><button type="button" class="tab" data-tab="karier">Data karier</button><button type="button" class="tab" data-tab="riwayat">Riwayat</button></div>
 <div class="max-h-[62vh] overflow-y-auto overflow-x-hidden px-6 py-5">
