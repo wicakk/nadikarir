@@ -20,7 +20,7 @@
 @if($buka)
 @php
     // Data lama menyimpan NIP asli di kolom `nip`; tampilkan di kolom "NIP / Nomor pegawai" bila masih kosong (hanya tampilan, tersimpan saat form disimpan).
-    if ($p->exists && ! $p->nomor_pegawai && preg_match('/^\d{8,}$/', (string) $p->nip)) $p->nomor_pegawai = $p->nip;
+    if ($p->exists && ! $p->nomor_pegawai && preg_match('/^K?\d{8,}$/', (string) $p->nip)) $p->nomor_pegawai = $p->nip;
 @endphp
 <div class="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 backdrop-blur-sm sm:items-center" role="dialog" aria-modal="true" aria-labelledby="judulModal">
 <div class="w-full max-w-2xl rounded-2xl bg-white shadow-2xl">
